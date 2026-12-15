@@ -13,10 +13,10 @@ const state = {
   tab: 'trip',
 };
 const TABS = [
-  { id: 'trip', name: '行程', bg: null, icon: '<path d="M12 6Q8 3 3 4V19Q8 18 12 21Q16 18 21 19V4Q16 3 12 6ZM12 6V21"/>' },
-  { id: 'race', name: '看賽車', bg: 'red', icon: '<path d="M5 22V3H20V14H5M5 8.500H20M12.500 3V14"/>' },
-  { id: 'list', name: '準備', bg: 'green', icon: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12L11 15L16 9"/>' },
-  { id: 'money', name: '預算', bg: 'yellow', icon: '<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500A4.500 4.500 0 1 0 15.500 15.500M7 10.700H13M7 13.300H13"/>' },
+  { id: 'trip', name: '行程', icon: '<path d="M12 6Q8 3 3 4V19Q8 18 12 21Q16 18 21 19V4Q16 3 12 6ZM12 6V21"/>' },
+  { id: 'race', name: '看賽車', icon: '<path d="M5 22V3H20V14H5M5 8.500H20M12.500 3V14"/>' },
+  { id: 'list', name: '準備', icon: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12L11 15L16 9"/>' },
+  { id: 'money', name: '預算', icon: '<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500A4.500 4.500 0 1 0 15.500 15.500M7 10.700H13M7 13.300H13"/>' },
 ];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const mapUrl = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
@@ -28,10 +28,6 @@ function dateOf(i) {
 const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
 const full = d => `${d.getMonth() + 1} 月 ${d.getDate()} 日 星期${WEEK[d.getDay()]}`;
 
-function setColor(name) {
-  document.documentElement.style.setProperty('--page', C[name]);
-  $('meta[name=theme-color]').content = C[name];
-}
 
 function renderTrip() {
   $('#days').innerHTML = DAYS.map((d, i) => {
@@ -42,7 +38,7 @@ function renderTrip() {
     <article class="page" style="--bg:${C[d.bg]}" aria-label="第 ${i + 1} 天">
       <div class="art">${scene(d.art)}</div>
       <div class="text">
-        <p class="when">第 ${i + 1} 天，${full(dateOf(i))}</p>
+        <p class="when"><b aria-hidden="true">${i + 1}</b><span>第 ${i + 1} 天，${full(dateOf(i))}</span></p>
         <h2>${d.title}</h2>
         <p class="verse">${d.verse}</p>
         <ol class="plan">${d.plan.map(([t, n, x, q]) => `<li><span class="time">${t}</span><div><h3>${n}</h3><p>${x}</p><a href="${mapUrl(q)}" target="_blank" rel="noopener" aria-label="在地圖上看${n}">看地圖</a></div></li>`).join('')}</ol>
@@ -58,7 +54,7 @@ function markDay(i) {
   const strip = $('#days'), b = strip.children[i];
   strip.scrollTo({ left: b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2, behavior: reduced.matches ? 'auto' : 'smooth' });
   $('#prev').disabled = i === 0; $('#next').disabled = i === DAYS.length - 1;
-  if (state.tab === 'trip') { setColor(DAYS[i].bg); $('#title').textContent = DAYS[i].city; }
+  if (state.tab === 'trip') { $('#title').textContent = DAYS[i].city; }
 }
 function goDay(i, smooth = true) {
   i = Math.min(DAYS.length - 1, Math.max(0, i));
@@ -71,7 +67,7 @@ function goDay(i, smooth = true) {
 function renderRace() {
   const d = n => full(dateOf(n - 1));
   $('#view-race').innerHTML = `
-    <div class="art">${scene('practice')}</div>
+    <div class="art" style="background:${C.yellow}">${scene('practice')}</div>
     <div class="text">
       <h2>蒙扎，三天的大聲音</h2>
       <p class="verse">F1 已和蒙扎簽約到 2031 年，所以 2030 年會在這裡比賽。確切日期還沒公布，這裡先用 ${md(dateOf(9))} 到 ${md(dateOf(11))} 規劃。</p>
@@ -102,7 +98,7 @@ function renderRace() {
 
 function renderList() {
   $('#view-list').innerHTML = `
-    <div class="art">${scene('home')}</div>
+    <div class="art" style="background:${C.green}">${scene('home')}</div>
     <div class="text">
       <h2 id="progress" aria-live="polite"></h2>
       ${TASKS.map(([h, items]) => `<fieldset><legend>${h}</legend>${items.map(([id, t]) => `<label class="check"><input type="checkbox" data-task="${id}" ${state.done[id] ? 'checked' : ''}><span>${t}</span></label>`).join('')}</fieldset>`).join('')}
@@ -117,7 +113,7 @@ function progress() {
 
 function renderMoney() {
   $('#view-money').innerHTML = `
-    <div class="art">${scene('ferrari')}</div>
+    <div class="art" style="background:${C.sky}">${scene('ferrari')}</div>
     <div class="text">
       <h2 id="total" aria-live="polite"></h2>
       <p class="verse" id="each"></p>
@@ -153,7 +149,7 @@ function showTab(id) {
   TABS.forEach(t => { $('#view-' + t.id).hidden = t !== tab; });
   document.querySelectorAll('#tabs a').forEach(a => a.dataset.tab === tab.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (tab.id === 'trip') goDay(state.day, false);
-  else { $('#title').textContent = tab.name; setColor(tab.bg); $('#view-' + tab.id).scrollTop = 0; }
+  else { $('#title').textContent = tab.name; $('#view-' + tab.id).scrollTop = 0; }
 }
 
 $('#tabs').innerHTML = TABS.map(t => `<a href="#${t.id}" data-tab="${t.id}"><svg viewBox="0 0 24 24" aria-hidden="true">${t.icon}</svg>${t.name}</a>`).join('');
