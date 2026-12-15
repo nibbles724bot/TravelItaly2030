@@ -33,7 +33,22 @@ const roofs = (xs, y) => xs.map(([x, w, h, c]) => `<path fill="${c}" d="M${x} ${
 const badge = () => `<circle cx="100" cy="98" r="88" fill="${C.sea}"/><circle cx="100" cy="98" r="76" fill="${C.sky}"/><path fill="${C.water}" d="M25 110Q62 96 100 110T175 110A76 76 0 0 1 25 110Z"/>
   ${lemon(100, 172, 1.3, { sit: 1 })}<path fill="${C.coral}" d="M18 146H182L170 167L182 188H18L30 167Z"/><text x="100" y="176" text-anchor="middle" font-size="27" fill="#fff">檸檬車隊</text>`;
 
+// 路線圖：依經緯度簡化的義大利中北部，只畫這趟會到的地方
+const routeMap = () => {
+  const dot = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#fff" stroke-width="3"/>`;
+  const label = (x, y, t, a = 'start', size = 17) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${a}" fill="#2B4A5C">${t}</text>`;
+  return `<path fill="${C.stone}" d="M-400 -300H800V60L377 71Q330 92 293 86Q316 104 304 124Q284 140 291 163Q296 180 308 190Q340 204 363 225Q384 262 403 310Q440 350 800 420V900H420Q380 402 345 398Q310 388 290 365Q276 346 264 337Q240 330 223 315Q214 288 188 275Q184 250 177 229Q168 204 148 190Q124 168 97 165Q60 176 20 210Q-60 240 -400 240Z"/>
+    <path fill="none" stroke="${C.coral}" stroke-width="4" stroke-dasharray="1 9" stroke-linecap="round" d="M232 212L236 248M237 158L206 152M237 158L268 178M112 92L128 66L122 36"/>
+    <path fill="none" stroke="${C.sea}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M304 350Q262 290 232 212L237 158Q176 112 112 92"/>
+    ${dot(236, 248, 7, C.coral)}${dot(206, 152, 7, C.coral)}${dot(268, 178, 7, C.coral)}${dot(128, 66, 9, C.coral)}${dot(122, 36, 7, C.coral)}
+    ${dot(304, 350, 13, C.sea)}${dot(232, 212, 12, C.sea)}${dot(237, 158, 12, C.sea)}${dot(112, 92, 13, C.sea)}
+    ${label(323, 356, '羅馬', 'start', 21)}${label(216, 218, '佛羅倫斯', 'end', 19)}${label(256, 153, '波隆那', 'start', 19)}${label(92, 99, '米蘭', 'end', 21)}
+    ${label(223, 255, '西恩納', 'end')}${label(194, 157, '馬拉內羅', 'end', 15)}${label(282, 184, '伊莫拉')}${label(143, 72, '蒙扎 F1')}${label(136, 42, '科莫湖')}
+    <g transform="translate(88 330)">${lemon(0, 14, .95, { sit: 1 })}<path fill="${C.coral}" d="M-58 0H58L42 28H-42Z"/><path fill="#fff" d="M-58 0H58L54 6H-54Z"/></g><path fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" d="M20 370q10 -8 20 0t20 0t20 0t20 0t20 0t20 0"/>`;
+};
+
 const SCENES = {
+  map: routeMap,
   badge: () => cloud(-20, 110, .9) + cloud(330, 80, .9) + ground(C.water, 300) + waves(340) + flag(34, 120, .9) + flag(290, 120, .9) + `<g transform="translate(70 52) scale(1.3)">${badge()}</g>`,
   plane: () => cloud(290, 70, .8) + cloud(-30, 250, .9) + ground(C.water, 300) + waves(328) + `<path fill="${C.sand}" d="M40 440Q170 326 420 330H800V900H40Z"/>
     <g transform="translate(-14 -40)"><path fill="#fff" d="M50 150L22 92H62L104 138H300Q362 142 366 172Q360 202 300 204H110Q58 200 50 150Z"/><path fill="${C.coral}" d="M22 92H62L84 116H34ZM176 178H244L188 258H152Z"/>${[130, 170, 210, 250].map(x => `<circle cx="${x}" cy="160" r="9" fill="${C.water}"/>`).join('')}<path fill="${C.water}" d="M306 152H342Q354 160 358 168H306Z"/></g>` + lemon(280, 372, 1.6, { cheer: 1 }),

@@ -13,6 +13,7 @@ const state = {
   tab: 'trip',
 };
 const TABS = [
+  { id: 'all', name: '總覽', icon: '<path d="M16 3A10.500 10.500 0 0 1 26.500 13.500C26.500 21 16 30 16 30S5.500 21 5.500 13.500A10.500 10.500 0 0 1 16 3Z"/><circle class="b" cx="16" cy="13.500" r="4.500"/>' },
   { id: 'trip', name: '行程', icon: '<path d="M3 6h10a3 3 0 0 1 3 3v18H5a2 2 0 0 1-2-2Z"/><path class="b" d="M29 6H19a3 3 0 0 0-3 3v18h11a2 2 0 0 0 2-2Z"/>' },
   { id: 'race', name: '看賽車', icon: '<rect x="4" y="3" width="4" height="26" rx="2"/><path class="b" d="M8 5h20v16H8Z"/><path d="M8 5h10v8H8ZM18 13h10v8H18Z"/>' },
   { id: 'list', name: '準備', icon: '<rect x="4" y="4" width="24" height="24" rx="7"/><path class="tick" d="M10 16l4 5 8-9"/>' },
@@ -70,6 +71,24 @@ function goDay(i, fade = true) {
   if (!fade || i === state.day || reduced.matches || !document.startViewTransition) return jump();
   const t = document.startViewTransition(jump);
   t.ready.catch(() => {}); t.finished.catch(() => {}); // 連點時前一個動畫會被略過
+}
+
+function renderAll() {
+  $('#view-all').innerHTML = `
+    <div class="art" style="background:${C.sky}">${scene('map')}</div>
+    <div class="text">
+      <h2>14 天，一路往北到蒙扎</h2>
+      <p class="verse">${md(dateOf(0))} 羅馬進，${md(dateOf(DAYS.length - 1))} 米蘭出。住 4 個城市，正賽在第 ${RACE_DAY} 天。</p>
+      ${STOPS.map((s, n) => {
+        const end = n + 1 < STOPS.length ? STOPS[n + 1].from - 1 : DAYS.length;
+        const rows = DAYS.slice(s.from - 1, end).map((d, k) => {
+          const i = s.from - 1 + k, t = dateOf(i);
+          return `<li><button data-go="${i}" class="${d.race ? 'race' : ''}"><b>${i + 1}</b><span class="date">${md(t)}<small>週${WEEK[t.getDay()]}</small></span><span class="what">${BRIEF[i]}</span></button></li>`;
+        }).join('');
+        return `<section class="stop">${s.ride ? `<p class="ride">${s.ride}</p>` : ''}<h3>${s.city}${s.nights ? `<span>住 ${s.nights} 晚</span>` : ''}</h3><ol>${rows}</ol></section>`;
+      }).join('')}
+      <p>點任何一天，看當天的細節。</p>
+    </div>`;
 }
 
 function renderRace() {
@@ -169,8 +188,8 @@ const now = new Date(), today = DAYS.findIndex((_, i) => dateOf(i).toDateString(
 if (today >= 0) state.day = today;
 
 $('#title').insertAdjacentHTML('beforebegin', badgeSvg());
-renderTrip(); renderRace(); renderList(); renderMoney(); renderDates();
-showTab(location.hash.slice(1));
+renderAll(); renderTrip(); renderRace(); renderList(); renderMoney(); renderDates();
+showTab(location.hash.slice(1) || (today >= 0 ? 'trip' : 'all'));
 
 addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 let width = innerWidth;
@@ -182,6 +201,10 @@ $('#book').addEventListener('scroll', e => {
   if (i !== state.day && DAYS[i]) markDay(i);
 }, { passive: true });
 $('#days').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) goDay(+b.dataset.day); });
+$('#view-all').addEventListener('click', e => {
+  const b = e.target.closest('[data-go]'); if (!b) return;
+  state.day = +b.dataset.go; location.hash = 'trip';
+});
 $('#prev').onclick = () => goDay(state.day - 1);
 $('#next').onclick = () => goDay(state.day + 1);
 $('#book').addEventListener('keydown', e => {
@@ -205,7 +228,7 @@ $('#openDates').onclick = () => dlg.showModal();
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 dlg.addEventListener('change', e => {
   state.race = e.target.value; store.set('race', state.race);
-  renderTrip(); renderRace();
+  renderAll(); renderTrip(); renderRace();
   $('#openDates').textContent = `正賽 ${md(dateOf(RACE_DAY - 1))}`;
   $('#openDates').setAttribute('aria-label', `正賽 ${md(dateOf(RACE_DAY - 1))}，更改日期`);
   if (state.tab === 'trip') goDay(state.day, false);
