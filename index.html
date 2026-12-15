@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小兔去蒙扎：2030 義大利 F1 之旅</title>
+<meta name="description" content="2030 年義大利兩週行程：羅馬、佛羅倫斯、波隆那、米蘭，最後到蒙扎看 F1。">
+<meta name="theme-color" content="#FFC800">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="小兔去蒙扎">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1 id="title">行程</h1>
+  <button class="pill" id="openDates" aria-haspopup="dialog"></button>
+</header>
+
+<main>
+  <section id="view-trip" class="view" aria-label="行程">
+    <nav class="days" id="days" aria-label="選擇日期"></nav>
+    <div class="book" id="book" tabindex="0" aria-label="每日行程，可左右滑動"></div>
+    <button class="turn prev" id="prev" aria-label="前一天"></button>
+    <button class="turn next" id="next" aria-label="後一天"></button>
+  </section>
+  <section id="view-race" class="view" aria-label="看賽車" hidden></section>
+  <section id="view-list" class="view" aria-label="準備" hidden></section>
+  <section id="view-money" class="view" aria-label="預算" hidden></section>
+</main>
+
+<nav class="tabs" id="tabs" aria-label="主選單"></nav>
+
+<dialog id="dates" aria-labelledby="datesTitle">
+  <form method="dialog">
+    <h2 id="datesTitle">正賽是哪一天？</h2>
+    <p>2030 賽曆還沒公布。選一個，整趟日期會一起移動。</p>
+    <div id="dateOptions"></div>
+    <button class="done">完成</button>
+  </form>
+</dialog>
+<noscript>請開啟 JavaScript 來查看行程。</noscript>
+<script src="art.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

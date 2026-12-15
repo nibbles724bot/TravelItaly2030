@@ -1,0 +1,26 @@
+# 小兔去蒙扎：2030 義大利 F1 之旅
+
+兩週行程：羅馬 3 晚、佛羅倫斯 2 晚、波隆那 3 晚（馬拉內羅、伊莫拉）、米蘭 5 晚（蒙扎 F1、科莫湖）。
+畫面走粗黑線、平塗原色的繪本風格，手機上像 App 一樣操作。插圖與小兔角色皆為原創 SVG。
+
+## 打開
+
+純靜態網站，不用安裝套件：
+
+```bash
+python3 -m http.server 4173
+```
+
+然後打開 http://localhost:4173
+
+## 修改
+
+- `data.js`：行程、待辦、座位、預算
+- `art.js`：插圖
+- `app.js`、`style.css`：操作與樣式
+
+## 還沒確定的事
+
+- 2030 F1 賽曆尚未公布。預設正賽 9/8，可在右上角切換成 9/1，所有日期會一起移動。蒙扎的 F1 合約[到 2031 年](https://www.formula1.com/en/latest/article/formula-1-to-race-in-monza-until-2031-with-new-six-year-extension.1ICunI10PkuvLwuozkjxQ8)。
+- 預算是 2026 年前後物價的粗估，不是報價。
+- 車程、開館日、賽程時間與入境規定，出發前請再查官方網站。
