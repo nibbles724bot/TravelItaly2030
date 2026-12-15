@@ -67,7 +67,7 @@ function goDay(i, smooth = true) {
 function renderRace() {
   const d = n => full(dateOf(n - 1));
   $('#view-race').innerHTML = `
-    <div class="art" style="background:${C.yellow}">${scene('practice')}</div>
+    <div class="art" style="background:${C.yellow}">${scene('badge')}</div>
     <div class="text">
       <h2>蒙扎，三天的大聲音</h2>
       <p class="verse">F1 已和蒙扎簽約到 2031 年，所以 2030 年會在這裡比賽。確切日期還沒公布，這裡先用 ${md(dateOf(9))} 到 ${md(dateOf(11))} 規劃。</p>
@@ -160,6 +160,7 @@ $('#prev').innerHTML = arrow('M15 4L7 12L15 20'); $('#next').innerHTML = arrow('
 const now = new Date(), today = DAYS.findIndex((_, i) => dateOf(i).toDateString() === now.toDateString());
 if (today >= 0) state.day = today;
 
+$('#title').insertAdjacentHTML('beforebegin', badgeSvg());
 renderTrip(); renderRace(); renderList(); renderMoney(); renderDates();
 showTab(location.hash.slice(1));
 

@@ -33,7 +33,14 @@ const car = (x, y, s, c = C.red) => `<g transform="translate(${x} ${y}) scale(${
 const flag = (x, y, s = 1) => { let q = ''; for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) if ((r + c) % 2 === 0) q += `<rect x="${c * 20}" y="${r * 20}" width="20" height="20" fill="#3A2C2A" stroke="none"/>`; return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0V170"/><rect width="100" height="80" fill="#fff"/>${q}<rect width="100" height="80" fill="none"/></g>`; };
 const train = (y, c) => `<path fill="${c}" d="M-400 ${y - 110}H270Q352 ${y - 96} 378 ${y - 24}Q380 ${y} 352 ${y}H-400Z"/><path fill="#fff" d="M286 ${y - 84}Q326 ${y - 76} 342 ${y - 48}H286Z"/>${[-60, 30, 120, 210].map(x => `<rect x="${x}" y="${y - 84}" width="56" height="38" rx="8" fill="#fff"/>`).join('')}<path d="M-400 ${y + 14}H800"/>`;
 
+// 可可車隊的原創隊徽：輪胎外框，耳朵衝出框外，下面是名牌。座標範圍 200 x 200
+const badge = () => `<clipPath id="badge-clip"><path d="M0 0H200V110H162A62 62 0 0 1 38 110H0Z"/></clipPath>
+  <circle cx="100" cy="110" r="84" fill="${C.black}"/><circle cx="100" cy="110" r="73" fill="none" stroke="${C.yellow}" stroke-width="7" stroke-dasharray="88 26.67" stroke-dashoffset="44"/><circle cx="100" cy="110" r="62" fill="${C.red}"/>
+  <g clip-path="url(#badge-clip)">${racer(94, 106, .8, C.white, { sit: 1 })}</g>
+  <rect x="26" y="156" width="148" height="38" rx="19" fill="#fff"/><text x="100" y="184" text-anchor="middle" font-size="25" fill="${C.black}" stroke="none">可可車隊</text>`;
+
 const SCENES = {
+  badge: () => flag(18, 130, .8) + flag(302, 130, .8) + `<g transform="translate(70 62) scale(1.3)">${badge()}</g>`,
   plane: () => ground(C.green, 345) + `<g transform="translate(-10 -56)"><path fill="#fff" d="M50 150L22 92H62L104 138H300Q362 142 366 172Q360 202 300 204H110Q58 200 50 150Z"/><path fill="${C.red}" d="M176 178H244L188 258H152Z"/>${[130, 170, 210, 250].map(x => `<circle cx="${x}" cy="160" r="8" fill="${C.sky}"/>`).join('')}<path fill="${C.sky}" d="M306 152H346Q354 160 356 168H306Z"/></g>` + hero(285, 372, .86, { cheer: 1 }),
   colosseum: () => ground(C.yellow) + `<path fill="#fff" d="M30 320V150L92 130V92H310L372 150V320Z"/><path d="M30 236H372M44 162H360"/>` + [52, 112, 232, 292].map(x => arch(x, 320, 42, 62)).join('') + [52, 112, 172, 232, 292].map(x => arch(x, 226, 36, 48)).join('') + hero(285, 368, 1),
   dome: () => ground(C.green) + `<path fill="#fff" d="M60 320V226H340V320Z"/><path fill="${C.blue}" d="M120 190Q126 88 200 80Q274 88 280 190Z"/><path fill="#fff" d="M108 190H292V226H108Z"/><path d="M200 80V190M160 92Q146 130 146 190M240 92Q254 130 254 190M200 80V36M186 52H214"/>` + [76, 124, 244, 292].map(x => arch(x, 320, 32, 62)).join('') + hero(292, 368, .95),
@@ -49,6 +56,9 @@ const SCENES = {
   lake: () => sun(324, 70) + `<path fill="${C.green}" d="M-400 230L40 92L150 216L246 120L400 240L800 130V800H-400Z"/><path fill="${C.blue}" d="M-400 244H800V800H-400Z"/>` + hero(190, 356, 1.02, { sit: 1 }) + `<path fill="${C.red}" d="M74 280H326L290 338H110Z"/><path fill="none" stroke="#fff" d="M20 366q16-14 32 0t32 0M300 372q16-14 32 0t32 0"/>`,
   home: () => ground(C.yellow, 300) + `<path fill="#fff" d="M250 106L232 64H262L290 98H356Q382 102 384 116Q380 130 356 132H288Q256 130 250 106Z"/><path fill="${C.red}" d="M306 116H340L306 160H288Z"/>` + hero(150, 368, 1.12, { cheer: 1 }) + `<rect x="252" y="236" width="92" height="104" rx="12" fill="${C.red}"/><path fill="none" d="M278 236V204H318V236M276 262V316M320 262V316"/>`,
 };
+function badgeSvg() {
+  return `<svg class="badge" viewBox="8 6 184 192" aria-hidden="true" focusable="false"><g stroke="${C.black}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">${badge()}</g></svg>`;
+}
 function scene(name, slice) {
   return `<svg viewBox="0 0 400 420" preserveAspectRatio="xMidYMax ${slice ? 'slice' : 'meet'}" aria-hidden="true" focusable="false"><g stroke="#3A2C2A" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">${SCENES[name]()}</g></svg>`;
 }
