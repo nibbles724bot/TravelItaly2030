@@ -13,10 +13,10 @@ const state = {
   tab: 'trip',
 };
 const TABS = [
-  { id: 'trip', name: '行程', icon: '<path d="M12 6Q8 3 3 4V19Q8 18 12 21Q16 18 21 19V4Q16 3 12 6ZM12 6V21"/>' },
-  { id: 'race', name: '看賽車', icon: '<path d="M5 22V3H20V14H5M5 8.500H20M12.500 3V14"/>' },
-  { id: 'list', name: '準備', icon: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12L11 15L16 9"/>' },
-  { id: 'money', name: '預算', icon: '<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500A4.500 4.500 0 1 0 15.500 15.500M7 10.700H13M7 13.300H13"/>' },
+  { id: 'trip', name: '行程', icon: '<path d="M3 6h10a3 3 0 0 1 3 3v18H5a2 2 0 0 1-2-2Z"/><path class="b" d="M29 6H19a3 3 0 0 0-3 3v18h11a2 2 0 0 0 2-2Z"/>' },
+  { id: 'race', name: '看賽車', icon: '<rect x="4" y="3" width="4" height="26" rx="2"/><path class="b" d="M8 5h20v16H8Z"/><path d="M8 5h10v8H8ZM18 13h10v8H18Z"/>' },
+  { id: 'list', name: '準備', icon: '<rect x="4" y="4" width="24" height="24" rx="7"/><path class="tick" d="M10 16l4 5 8-9"/>' },
+  { id: 'money', name: '預算', icon: '<path class="b" d="M6 9L22 3a2 2 0 0 1 3 2v4Z"/><rect x="3" y="9" width="26" height="19" rx="4"/><rect class="b" x="19" y="15" width="10" height="7" rx="3"/>' },
 ];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const mapUrl = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
@@ -46,13 +46,13 @@ function renderTrip() {
       </div>
     </article>`).join('');
 }
-function markDay(i) {
+function markDay(i, smooth = true) {
   state.day = i; store.set('day', i);
   document.querySelectorAll('#days button').forEach((b, n) => n === i ? b.setAttribute('aria-current', 'date') : b.removeAttribute('aria-current'));
   // 看不見的頁面不接受 Tab 焦點
   document.querySelectorAll('.page').forEach((p, n) => { p.inert = n !== i; });
   const strip = $('#days'), b = strip.children[i];
-  strip.scrollTo({ left: b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2, behavior: reduced.matches ? 'auto' : 'smooth' });
+  strip.scrollTo({ left: b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2, behavior: smooth && !reduced.matches ? 'smooth' : 'instant' });
   $('#prev').disabled = i === 0; $('#next').disabled = i === DAYS.length - 1;
   if (state.tab === 'trip') { $('#title').textContent = DAYS[i].city; }
 }
@@ -61,7 +61,7 @@ function goDay(i, smooth = true) {
   const book = $('#book');
   book.children[i].scrollTop = 0;
   book.scrollTo({ left: i * book.clientWidth, behavior: smooth && !reduced.matches ? 'smooth' : 'instant' });
-  if (!smooth || reduced.matches) markDay(i);
+  if (!smooth || reduced.matches) markDay(i, false);
 }
 
 function renderRace() {
@@ -152,7 +152,7 @@ function showTab(id) {
   else { $('#title').textContent = tab.name; $('#view-' + tab.id).scrollTop = 0; }
 }
 
-$('#tabs').innerHTML = TABS.map(t => `<a href="#${t.id}" data-tab="${t.id}"><svg viewBox="0 0 24 24" aria-hidden="true">${t.icon}</svg>${t.name}</a>`).join('');
+$('#tabs').innerHTML = TABS.map(t => `<a href="#${t.id}" data-tab="${t.id}"><svg viewBox="0 0 32 32" aria-hidden="true">${t.icon}</svg>${t.name}</a>`).join('');
 const arrow = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 $('#prev').innerHTML = arrow('M15 4L7 12L15 20'); $('#next').innerHTML = arrow('M9 4L17 12L9 20');
 
