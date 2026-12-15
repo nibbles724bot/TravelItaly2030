@@ -67,7 +67,7 @@ function goDay(i, smooth = true) {
 function renderRace() {
   const d = n => full(dateOf(n - 1));
   $('#view-race').innerHTML = `
-    <div class="art" style="background:${C.yellow}">${scene('badge')}</div>
+    <div class="art" style="background:${C.sky}">${scene('badge')}</div>
     <div class="text">
       <h2>蒙扎，三天的大聲音</h2>
       <p class="verse">F1 已和蒙扎簽約到 2031 年，所以 2030 年會在這裡比賽。確切日期還沒公布，這裡先用 ${md(dateOf(9))} 到 ${md(dateOf(11))} 規劃。</p>
@@ -98,7 +98,7 @@ function renderRace() {
 
 function renderList() {
   $('#view-list').innerHTML = `
-    <div class="art" style="background:${C.green}">${scene('home')}</div>
+    <div class="art" style="background:${C.peach}">${scene('home')}</div>
     <div class="text">
       <h2 id="progress" aria-live="polite"></h2>
       ${TASKS.map(([h, items]) => `<fieldset><legend>${h}</legend>${items.map(([id, t]) => `<label class="check"><input type="checkbox" data-task="${id}" ${state.done[id] ? 'checked' : ''}><span>${t}</span></label>`).join('')}</fieldset>`).join('')}
@@ -113,7 +113,7 @@ function progress() {
 
 function renderMoney() {
   $('#view-money').innerHTML = `
-    <div class="art" style="background:${C.sky}">${scene('ferrari')}</div>
+    <div class="art" style="background:${C.mint}">${scene('ferrari')}</div>
     <div class="text">
       <h2 id="total" aria-live="polite"></h2>
       <p class="verse" id="each"></p>
