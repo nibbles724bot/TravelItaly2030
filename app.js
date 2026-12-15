@@ -52,16 +52,24 @@ function markDay(i, smooth = true) {
   // 看不見的頁面不接受 Tab 焦點
   document.querySelectorAll('.page').forEach((p, n) => { p.inert = n !== i; });
   const strip = $('#days'), b = strip.children[i];
-  strip.scrollTo({ left: b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2, behavior: smooth && !reduced.matches ? 'smooth' : 'instant' });
+  // 選中的日期已經看得到就不動日期列，少一點晃動
+  const gap = 40, hidden = b.offsetLeft - gap < strip.scrollLeft || b.offsetLeft + b.offsetWidth + gap > strip.scrollLeft + strip.clientWidth;
+  if (hidden) strip.scrollTo({ left: b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2, behavior: smooth && !reduced.matches ? 'smooth' : 'instant' });
   $('#prev').disabled = i === 0; $('#next').disabled = i === DAYS.length - 1;
   if (state.tab === 'trip') { $('#title').textContent = DAYS[i].city; }
 }
-function goDay(i, smooth = true) {
+// 直接換到那一天，不滑過中間的頁面；fade 時新舊畫面柔和交疊
+function goDay(i, fade = true) {
   i = Math.min(DAYS.length - 1, Math.max(0, i));
   const book = $('#book');
-  book.children[i].scrollTop = 0;
-  book.scrollTo({ left: i * book.clientWidth, behavior: smooth && !reduced.matches ? 'smooth' : 'instant' });
-  if (!smooth || reduced.matches) markDay(i, false);
+  const jump = () => {
+    book.children[i].scrollTop = 0;
+    book.scrollTo({ left: i * book.clientWidth, behavior: 'instant' });
+    markDay(i, fade);
+  };
+  if (!fade || i === state.day || reduced.matches || !document.startViewTransition) return jump();
+  const t = document.startViewTransition(jump);
+  t.ready.catch(() => {}); t.finished.catch(() => {}); // 連點時前一個動畫會被略過
 }
 
 function renderRace() {
