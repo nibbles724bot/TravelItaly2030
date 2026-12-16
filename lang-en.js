@@ -6,6 +6,7 @@ const LANG_EN = {
     tabs: { all: 'Overview', trip: 'Days', race: 'Race', list: 'To do', money: 'Budget' },
     nav: 'Main menu', pickDay: 'Choose a day', book: 'Daily plans, swipe left or right', prev: 'Previous day', next: 'Next day',
     raceOn: d => `GP ${d}`, changeRace: d => `Race day ${d}, change date`, langLabel: 'Language', done: 'Done',
+    credits: 'Photo credits', creditsText: 'All photos are from Wikimedia Commons, cropped square and resized. The racing photos were taken at Monza in past years.',
     datesTitle: 'Which day is the race?', datesText: 'The 2030 calendar isn’t out yet. Pick one and every date in the trip moves with it.',
     dayLine: (n, d) => `Day ${n}, ${d}`, dayAria: (n, d, c) => `Day ${n}, ${d}, ${c}`, map: 'Open map', mapAria: n => `Open map: ${n}`,
     tonight: 'Tonight', remember: 'Note',

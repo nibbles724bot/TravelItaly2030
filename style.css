@@ -187,3 +187,15 @@ dialog h2 { font-size:26px; }
 .stop .thumb { border-radius:14px; }
 @media (min-width:800px) { .plan.pics li, :root:not([lang^=zh]) .plan.pics li { grid-template-columns:120px 1fr; gap:20px; } }
 @media (max-width:350px) { .plan.pics li, :root:not([lang^=zh]) .plan.pics li { grid-template-columns:80px 1fr; gap:12px; } .stop button, :root:not([lang^=zh]) .stop button { grid-template-columns:38px 58px 1fr 40px; gap:8px; } }
+
+/* 照片 */
+img.thumb { object-fit:cover; background:#E4EEF0; }
+.credit { min-height:44px; margin-top:12px; padding:0; border:0; background:none; color:var(--sea); font-size:15px; text-decoration:underline; text-underline-offset:4px; }
+#credits { max-height:86dvh; overflow-y:auto; }
+#creditList { list-style:none; margin:16px 0 0; padding:0; }
+#creditList li { display:grid; grid-template-columns:56px minmax(0,1fr); gap:14px; padding:14px 0; border-top:2px solid #E4EEF0; }
+#creditList .thumb { border-radius:14px; }
+#creditList b { font-weight:400; }
+#creditList p { margin:2px 0 0; font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
+#creditList a { color:var(--sea); }
+#credits .done { position:sticky; bottom:0; }

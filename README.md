@@ -19,7 +19,7 @@ python3 -m http.server 4173
 - `lang-en.js`、`lang-it.js`：英文、義大利文內容（改 `data.js` 時記得一起改）
 - `i18n.js`：中文介面文字與語言切換
 - `art.js`：插圖
-- `thumbs.js`：每個地點的縮圖
+- `photos/`、`photos.js`：每個地點的照片，以及作者與授權。照片來自 Wikimedia Commons，已裁切縮小，各自沿用原本的授權
 - `app.js`、`style.css`：操作與樣式
 
 每次更新都要把 `index.html` 裡的 `?v=` 和 `sw.js` 的快取版本一起加 1，瀏覽器才不會混用新舊檔案。

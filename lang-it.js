@@ -6,6 +6,7 @@ const LANG_IT = {
     tabs: { all: 'Viaggio', trip: 'Giorni', race: 'Gara', list: 'Da fare', money: 'Budget' },
     nav: 'Menu principale', pickDay: 'Scegli un giorno', book: 'Programma giornaliero, scorri a destra o a sinistra', prev: 'Giorno precedente', next: 'Giorno successivo',
     raceOn: d => `GP ${d}`, changeRace: d => `Gara il ${d}, cambia data`, langLabel: 'Lingua', done: 'Fatto',
+    credits: 'Crediti delle foto', creditsText: 'Tutte le foto vengono da Wikimedia Commons, ritagliate e ridotte. Le foto delle gare sono state scattate a Monza negli anni passati.',
     datesTitle: 'In che giorno è la gara?', datesText: 'Il calendario 2030 non è ancora uscito. Scegli una data e tutto il viaggio si sposta di conseguenza.',
     dayLine: (n, d) => `Giorno ${n}, ${d}`, dayAria: (n, d, c) => `Giorno ${n}, ${d}, ${c}`, map: 'Apri la mappa', mapAria: n => `Apri la mappa: ${n}`,
     tonight: 'Stanotte', remember: 'Nota',

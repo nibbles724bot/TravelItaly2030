@@ -45,6 +45,7 @@ function renderTrip() {
         <p class="verse">${d.verse}</p>
         <ol class="plan pics">${d.plan.map(([t, n, x, q, pic]) => `<li>${thumb(pic)}<div><span class="time">${t}</span><h3>${n}</h3><p>${x}</p><a href="${mapUrl(q)}" target="_blank" rel="noopener" aria-label="${T.mapAria(n)}">${T.map}</a></div></li>`).join('')}</ol>
         <dl><dt>${T.tonight}</dt><dd>${d.stay}</dd><dt>${T.remember}</dt><dd>${d.tip}</dd></dl>
+        <button class="credit" data-credits aria-haspopup="dialog">${T.credits}</button>
       </div>
     </article>`).join('');
 }
@@ -89,6 +90,7 @@ function renderAll() {
         return `<section class="stop">${s.ride ? `<p class="ride">${s.ride}</p>` : ''}<h3>${s.city}${s.nights ? `<span>${T.nights(s.nights)}</span>` : ''}</h3><ol>${rows}</ol></section>`;
       }).join('')}
       <p>${T.allHint}</p>
+      <button class="credit" data-credits aria-haspopup="dialog">${T.credits}</button>
     </div>`;
 }
 
@@ -238,4 +240,14 @@ langDlg.addEventListener('close', () => {
   // 網址也帶上語言，無痕模式存不了時一樣有效
   const u = new URL(location.href); u.searchParams.set('lang', id); location.replace(u);
 });
+// 照片來源：依行程順序列出作者與授權
+const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const out = (href, text) => href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text);
+$('#creditList').innerHTML = DAYS.flatMap(d => d.plan).map(([, n, , , pic]) => {
+  const [title, author, lic, licUrl, page] = PHOTOS[pic];
+  return `<li>${thumb(pic)}<div><b>${n}</b><p>${out(page, title)}</p><p>${esc(author)}, ${out(licUrl, lic)}</p></div></li>`;
+}).join('');
+const creditDlg = $('#credits');
+document.addEventListener('click', e => { if (e.target.closest('[data-credits]')) { creditDlg.showModal(); creditDlg.scrollTop = 0; } });
+creditDlg.addEventListener('click', e => { if (e.target === creditDlg) creditDlg.close(); });
 if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('sw.js');

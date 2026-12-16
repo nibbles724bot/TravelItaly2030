@@ -4,6 +4,7 @@ const LANG_ZH = { locale: 'zh-TW', ui: {
   tabs: { all: '總覽', trip: '行程', race: '看賽車', list: '準備', money: '預算' },
   nav: '主選單', pickDay: '選擇日期', book: '每日行程，可左右滑動', prev: '前一天', next: '後一天',
   raceOn: d => `正賽 ${d}`, changeRace: d => `正賽 ${d}，更改日期`, langLabel: '語言', done: '完成',
+  credits: '照片來源', creditsText: '照片都來自 Wikimedia Commons，已裁成方形並縮小。賽車照片是往年在蒙扎拍的。',
   datesTitle: '正賽是哪一天？', datesText: '2030 賽曆還沒公布。選一個，整趟日期會一起移動。',
   dayLine: (n, d) => `第 ${n} 天，${d}`, dayAria: (n, d, c) => `第 ${n} 天，${d}，${c}`, map: '看地圖', mapAria: n => `在地圖上看${n}`,
   tonight: '今晚', remember: '記得',
