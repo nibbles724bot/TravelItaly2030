@@ -15,7 +15,9 @@ python3 -m http.server 4173
 
 ## 修改
 
-- `data.js`：行程、待辦、座位、預算
+- `data.js`：中文行程、待辦、座位、預算，以及地圖與價格
+- `lang-en.js`、`lang-it.js`：英文、義大利文內容（改 `data.js` 時記得一起改）
+- `i18n.js`：中文介面文字與語言切換
 - `art.js`：插圖
 - `app.js`、`style.css`：操作與樣式
 

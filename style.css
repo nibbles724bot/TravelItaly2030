@@ -159,3 +159,21 @@ dialog h2 { font-size:26px; }
 .stop button:active { background:#FFF6D2; }
 .stop + p { margin-top:20px; }
 @media (hover:hover) { .stop button:hover .what { text-decoration:underline; text-underline-offset:4px; } }
+
+/* 語言 */
+.top .lang { margin-left:auto; padding:0; width:44px; flex:none; background:#fff; color:var(--sea); }
+.top .lang + .pill { margin-left:0; }
+#langOptions { margin-top:8px; }
+#langOptions .option { align-items:center; }
+/* 拉丁字母較寬，縮小標題與標籤 */
+.top h1 { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+:root:not([lang^=zh]) .top h1 { font-size:22px; }
+:root:not([lang^=zh]) .top .pill { font-size:15px; }
+:root:not([lang^=zh]) .top .pill:not(.lang) { padding:0 12px; }
+:root:not([lang^=zh]) :is(.plan li, dl) { grid-template-columns:5.2em 1fr; }
+:root:not([lang^=zh]) :is(.time, dt) { font-size:14px; line-height:2; }
+:root:not([lang^=zh]) .tabs a { font-size:13px; }
+:root:not([lang^=zh]) .seg span { font-size:15px; line-height:1.25; }
+:root:not([lang^=zh]) .stop button { grid-template-columns:38px 62px 1fr; }
+@media (min-width:800px) { :root:not([lang^=zh]) .top h1 { font-size:28px; } }
+@media (max-width:350px) { :root:not([lang^=zh]) .badge { display:none; } }

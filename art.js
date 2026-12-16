@@ -31,7 +31,7 @@ const roofs = (xs, y) => xs.map(([x, w, h, c]) => `<path fill="${c}" d="M${x} ${
 
 // 檸檬車隊的原創隊徽，座標範圍 200 x 200
 const badge = () => `<circle cx="100" cy="98" r="88" fill="${C.sea}"/><circle cx="100" cy="98" r="76" fill="${C.sky}"/><path fill="${C.water}" d="M25 110Q62 96 100 110T175 110A76 76 0 0 1 25 110Z"/>
-  ${lemon(100, 172, 1.3, { sit: 1 })}<path fill="${C.coral}" d="M18 146H182L170 167L182 188H18L30 167Z"/><text x="100" y="176" text-anchor="middle" font-size="27" fill="#fff">檸檬車隊</text>`;
+  ${lemon(100, 172, 1.3, { sit: 1 })}<path fill="${C.coral}" d="M18 146H182L170 167L182 188H18L30 167Z"/><text x="100" y="176" text-anchor="middle" font-size="${LANG === 'zh' ? 27 : 21}" fill="#fff">${T.team}</text>`;
 
 // 路線圖：依經緯度簡化的義大利中北部，只畫這趟會到的地方
 const routeMap = () => {
@@ -42,8 +42,8 @@ const routeMap = () => {
     <path fill="none" stroke="${C.sea}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M304 350Q262 290 232 212L237 158Q176 112 112 92"/>
     ${dot(236, 248, 7, C.coral)}${dot(206, 152, 7, C.coral)}${dot(268, 178, 7, C.coral)}${dot(128, 66, 9, C.coral)}${dot(122, 36, 7, C.coral)}
     ${dot(304, 350, 13, C.sea)}${dot(232, 212, 12, C.sea)}${dot(237, 158, 12, C.sea)}${dot(112, 92, 13, C.sea)}
-    ${label(323, 356, '羅馬', 'start', 21)}${label(216, 218, '佛羅倫斯', 'end', 19)}${label(256, 153, '波隆那', 'start', 19)}${label(92, 99, '米蘭', 'end', 21)}
-    ${label(223, 255, '西恩納', 'end')}${label(194, 157, '馬拉內羅', 'end', 15)}${label(282, 184, '伊莫拉')}${label(143, 72, '蒙扎 F1')}${label(136, 42, '科莫湖')}
+    ${label(323, 356, T.places.rome, 'start', 21)}${label(216, 218, T.places.florence, 'end', 19)}${label(256, 153, T.places.bologna, 'start', 19)}${label(92, 99, T.places.milan, 'end', 21)}
+    ${label(223, 255, T.places.siena, 'end')}${label(194, 157, T.places.maranello, 'end', 15)}${label(282, 184, T.places.imola)}${label(143, 72, T.places.monza)}${label(136, 42, T.places.como)}
     <g transform="translate(88 330)">${lemon(0, 14, .95, { sit: 1 })}<path fill="${C.coral}" d="M-58 0H58L42 28H-42Z"/><path fill="#fff" d="M-58 0H58L54 6H-54Z"/></g><path fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" d="M20 370q10 -8 20 0t20 0t20 0t20 0t20 0t20 0"/>`;
 };
 

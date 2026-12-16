@@ -1,5 +1,4 @@
 const $ = s => document.querySelector(s);
-const WEEK = '日一二三四五六';
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem('italy2030.' + k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('italy2030.' + k, JSON.stringify(v)); } catch { /* 無痕模式：只是不記住 */ } },
@@ -13,11 +12,11 @@ const state = {
   tab: 'trip',
 };
 const TABS = [
-  { id: 'all', name: '總覽', icon: '<path d="M16 3A10.500 10.500 0 0 1 26.500 13.500C26.500 21 16 30 16 30S5.500 21 5.500 13.500A10.500 10.500 0 0 1 16 3Z"/><circle class="b" cx="16" cy="13.500" r="4.500"/>' },
-  { id: 'trip', name: '行程', icon: '<path d="M3 6h10a3 3 0 0 1 3 3v18H5a2 2 0 0 1-2-2Z"/><path class="b" d="M29 6H19a3 3 0 0 0-3 3v18h11a2 2 0 0 0 2-2Z"/>' },
-  { id: 'race', name: '看賽車', icon: '<rect x="4" y="3" width="4" height="26" rx="2"/><path class="b" d="M8 5h20v16H8Z"/><path d="M8 5h10v8H8ZM18 13h10v8H18Z"/>' },
-  { id: 'list', name: '準備', icon: '<rect x="4" y="4" width="24" height="24" rx="7"/><path class="tick" d="M10 16l4 5 8-9"/>' },
-  { id: 'money', name: '預算', icon: '<path class="b" d="M6 9L22 3a2 2 0 0 1 3 2v4Z"/><rect x="3" y="9" width="26" height="19" rx="4"/><rect class="b" x="19" y="15" width="10" height="7" rx="3"/>' },
+  { id: 'all', name: T.tabs.all, icon: '<path d="M16 3A10.500 10.500 0 0 1 26.500 13.500C26.500 21 16 30 16 30S5.500 21 5.500 13.500A10.500 10.500 0 0 1 16 3Z"/><circle class="b" cx="16" cy="13.500" r="4.500"/>' },
+  { id: 'trip', name: T.tabs.trip, icon: '<path d="M3 6h10a3 3 0 0 1 3 3v18H5a2 2 0 0 1-2-2Z"/><path class="b" d="M29 6H19a3 3 0 0 0-3 3v18h11a2 2 0 0 0 2-2Z"/>' },
+  { id: 'race', name: T.tabs.race, icon: '<rect x="4" y="3" width="4" height="26" rx="2"/><path class="b" d="M8 5h20v16H8Z"/><path d="M8 5h10v8H8ZM18 13h10v8H18Z"/>' },
+  { id: 'list', name: T.tabs.list, icon: '<rect x="4" y="4" width="24" height="24" rx="7"/><path class="tick" d="M10 16l4 5 8-9"/>' },
+  { id: 'money', name: T.tabs.money, icon: '<path class="b" d="M6 9L22 3a2 2 0 0 1 3 2v4Z"/><rect x="3" y="9" width="26" height="19" rx="4"/><rect class="b" x="19" y="15" width="10" height="7" rx="3"/>' },
 ];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const mapUrl = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
@@ -26,24 +25,26 @@ function dateOf(i) {
   const [y, m, d] = state.race.split('-').map(Number);
   return new Date(y, m - 1, d + i - (RACE_DAY - 1));
 }
-const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
-const full = d => `${d.getMonth() + 1} 月 ${d.getDate()} 日 星期${WEEK[d.getDay()]}`;
-
+const fmt = o => { const f = new Intl.DateTimeFormat(TEXT.locale, o); return d => f.format(d); };
+const zh = LANG === 'zh', WEEK = '日一二三四五六';
+const md = zh ? d => `${d.getMonth() + 1}/${d.getDate()}` : fmt({ day: 'numeric', month: 'short' });
+const full = zh ? d => `${d.getMonth() + 1} 月 ${d.getDate()} 日 星期${WEEK[d.getDay()]}` : fmt({ weekday: 'long', day: 'numeric', month: 'long' });
+const week = zh ? d => WEEK[d.getDay()] : fmt({ weekday: 'short' });
 
 function renderTrip() {
   $('#days').innerHTML = DAYS.map((d, i) => {
     const t = dateOf(i);
-    return `<button data-day="${i}" class="${d.race ? 'race' : ''}" aria-label="第 ${i + 1} 天，${full(t)}，${d.city}"><small>${WEEK[t.getDay()]}</small>${t.getDate()}</button>`;
+    return `<button data-day="${i}" class="${d.race ? 'race' : ''}" aria-label="${T.dayAria(i + 1, full(t), d.city)}"><small>${week(t)}</small>${t.getDate()}</button>`;
   }).join('');
   $('#book').innerHTML = DAYS.map((d, i) => `
-    <article class="page" style="--bg:${C[d.bg]}" aria-label="第 ${i + 1} 天">
+    <article class="page" style="--bg:${C[d.bg]}" aria-label="${T.dayLine(i + 1, full(dateOf(i)))}">
       <div class="art">${scene(d.art)}</div>
       <div class="text">
-        <p class="when"><b aria-hidden="true">${i + 1}</b><span>第 ${i + 1} 天，${full(dateOf(i))}</span></p>
+        <p class="when"><b aria-hidden="true">${i + 1}</b><span>${T.dayLine(i + 1, full(dateOf(i)))}</span></p>
         <h2>${d.title}</h2>
         <p class="verse">${d.verse}</p>
-        <ol class="plan">${d.plan.map(([t, n, x, q]) => `<li><span class="time">${t}</span><div><h3>${n}</h3><p>${x}</p><a href="${mapUrl(q)}" target="_blank" rel="noopener" aria-label="在地圖上看${n}">看地圖</a></div></li>`).join('')}</ol>
-        <dl><dt>今晚</dt><dd>${d.stay}</dd><dt>記得</dt><dd>${d.tip}</dd></dl>
+        <ol class="plan">${d.plan.map(([t, n, x, q]) => `<li><span class="time">${t}</span><div><h3>${n}</h3><p>${x}</p><a href="${mapUrl(q)}" target="_blank" rel="noopener" aria-label="${T.mapAria(n)}">${T.map}</a></div></li>`).join('')}</ol>
+        <dl><dt>${T.tonight}</dt><dd>${d.stay}</dd><dt>${T.remember}</dt><dd>${d.tip}</dd></dl>
       </div>
     </article>`).join('');
 }
@@ -77,49 +78,37 @@ function renderAll() {
   $('#view-all').innerHTML = `
     <div class="art" style="background:${C.sky}">${scene('map')}</div>
     <div class="text">
-      <h2>14 天，一路往北到蒙扎</h2>
-      <p class="verse">${md(dateOf(0))} 羅馬進，${md(dateOf(DAYS.length - 1))} 米蘭出。住 4 個城市，正賽在第 ${RACE_DAY} 天。</p>
+      <h2>${T.allTitle}</h2>
+      <p class="verse">${T.allText(md(dateOf(0)), md(dateOf(DAYS.length - 1)), RACE_DAY)}</p>
       ${STOPS.map((s, n) => {
         const end = n + 1 < STOPS.length ? STOPS[n + 1].from - 1 : DAYS.length;
         const rows = DAYS.slice(s.from - 1, end).map((d, k) => {
           const i = s.from - 1 + k, t = dateOf(i);
-          return `<li><button data-go="${i}" class="${d.race ? 'race' : ''}"><b>${i + 1}</b><span class="date">${md(t)}<small>週${WEEK[t.getDay()]}</small></span><span class="what">${BRIEF[i]}</span></button></li>`;
+          return `<li><button data-go="${i}" class="${d.race ? 'race' : ''}"><b>${i + 1}</b><span class="date">${md(t)}<small>${zh ? '週' : ''}${week(t)}</small></span><span class="what">${BRIEF[i]}</span></button></li>`;
         }).join('');
-        return `<section class="stop">${s.ride ? `<p class="ride">${s.ride}</p>` : ''}<h3>${s.city}${s.nights ? `<span>住 ${s.nights} 晚</span>` : ''}</h3><ol>${rows}</ol></section>`;
+        return `<section class="stop">${s.ride ? `<p class="ride">${s.ride}</p>` : ''}<h3>${s.city}${s.nights ? `<span>${T.nights(s.nights)}</span>` : ''}</h3><ol>${rows}</ol></section>`;
       }).join('')}
-      <p>點任何一天，看當天的細節。</p>
+      <p>${T.allHint}</p>
     </div>`;
 }
 
+const RACE_LINKS = ['https://www.formula1.com/en/racing', 'https://www.monzanet.it/en/tickets', 'https://www.trenord.it/en/giteintreno/experiences/monza-formula-1-gp/', 'https://www.ferrari.com/en-EN/museums', 'https://travel-europe.europa.eu/etias_en'];
 function renderRace() {
-  const d = n => full(dateOf(n - 1));
+  const first = RACE_DAY - 3; // 週五
   $('#view-race').innerHTML = `
     <div class="art" style="background:${C.sky}">${scene('badge')}</div>
     <div class="text">
-      <h2>蒙扎，三天的大聲音</h2>
-      <p class="verse">F1 已和蒙扎簽約到 2031 年，所以 2030 年會在這裡比賽。確切日期還沒公布，這裡先用 ${md(dateOf(9))} 到 ${md(dateOf(11))} 規劃。</p>
-      <ol class="plan">
-        <li><span class="time">週五</span><div><h3>自由練習</h3><p>${d(10)}。人最少，適合逛車迷區和老橢圓賽道。</p></div></li>
-        <li><span class="time">週六</span><div><h3>排位賽</h3><p>${d(11)}。近年多在 16:00 開始。</p></div></li>
-        <li><span class="time">週日</span><div><h3>正賽</h3><p>${d(12)}。近年多在 15:00 起跑。</p></div></li>
-      </ol>
-      <p>蒙扎從 2027 年起連三年辦衝刺賽。2030 年的賽制還不知道，場次以官方時刻表為準。</p>
-      <h2>坐哪裡</h2>
-      <ul class="rows">${SEATS.map(s => `<li><h3>${s.name}<b>約 €${s.eur}</b></h3><p>${s.text}</p></li>`).join('')}</ul>
-      <p>票價是三日票粗估，官方公布後再更新。</p>
-      <h2>從米蘭怎麼去</h2>
-      <ul class="rows">
-        <li><h3>搭到 Biassono-Lesmo Parco</h3><p>離賽道最近。近年賽週有火車從 Milano Porta Garibaldi 直達，下車再轉接駁車或步行。</p></li>
-        <li><h3>搭到 Monza</h3><p>班次最多，約 15 分鐘。車站離賽道約 5 公里，要轉接駁車。</p></li>
-      </ul>
-      <h2>查官方消息</h2>
-      <ul class="links">
-        <li><a href="https://www.formula1.com/en/racing" target="_blank" rel="noopener">F1 賽曆</a></li>
-        <li><a href="https://www.monzanet.it/en/tickets" target="_blank" rel="noopener">蒙扎賽道門票</a></li>
-        <li><a href="https://www.trenord.it/en/giteintreno/experiences/monza-formula-1-gp/" target="_blank" rel="noopener">Trenord 賽週火車</a></li>
-        <li><a href="https://www.ferrari.com/en-EN/museums" target="_blank" rel="noopener">法拉利博物館</a></li>
-        <li><a href="https://travel-europe.europa.eu/etias_en" target="_blank" rel="noopener">ETIAS 官方說明</a></li>
-      </ul>
+      <h2>${T.raceTitle}</h2>
+      <p class="verse">${T.raceText(md(dateOf(first)), md(dateOf(first + 2)))}</p>
+      <ol class="plan">${T.sessions.map(([t, n, x], i) => `<li><span class="time">${t}</span><div><h3>${n}</h3><p>${x(full(dateOf(first + i)))}</p></div></li>`).join('')}</ol>
+      <p>${T.sprint}</p>
+      <h2>${T.seatsTitle}</h2>
+      <ul class="rows">${SEATS.map(s => `<li><h3>${s.name}<b>${T.about} €${s.eur}</b></h3><p>${s.text}</p></li>`).join('')}</ul>
+      <p>${T.seatsNote}</p>
+      <h2>${T.goTitle}</h2>
+      <ul class="rows">${T.go.map(([n, x]) => `<li><h3>${n}</h3><p>${x}</p></li>`).join('')}</ul>
+      <h2>${T.linksTitle}</h2>
+      <ul class="links">${RACE_LINKS.map((u, i) => `<li><a href="${u}" target="_blank" rel="noopener">${T.links[i]}</a></li>`).join('')}</ul>
     </div>`;
 }
 
@@ -129,13 +118,13 @@ function renderList() {
     <div class="text">
       <h2 id="progress" aria-live="polite"></h2>
       ${TASKS.map(([h, items]) => `<fieldset><legend>${h}</legend>${items.map(([id, t]) => `<label class="check"><input type="checkbox" data-task="${id}" ${state.done[id] ? 'checked' : ''}><span>${t}</span></label>`).join('')}</fieldset>`).join('')}
-      <p>勾選會記在這台裝置上。</p>
+      <p>${T.saved}</p>
     </div>`;
   progress();
 }
 function progress() {
   const ids = TASKS.flatMap(t => t[1].map(x => x[0])), left = ids.filter(id => !state.done[id]).length;
-  $('#progress').textContent = left ? `還有 ${left} 件事` : '都準備好了，出發！';
+  $('#progress').textContent = left ? T.left(left) : T.allDone;
 }
 
 function renderMoney() {
@@ -144,29 +133,29 @@ function renderMoney() {
     <div class="text">
       <h2 id="total" aria-live="polite"></h2>
       <p class="verse" id="each"></p>
-      <div class="field"><span id="pl">幾個人</span><div class="stepper" role="group" aria-labelledby="pl"><button data-step="-1" aria-label="少一人">−</button><output id="people"></output><button data-step="1" aria-label="多一人">+</button></div></div>
-      <fieldset class="seg"><legend>蒙扎座位</legend>${SEATS.map(s => `<label><input type="radio" name="seat" value="${s.id}" ${s.id === state.seat ? 'checked' : ''}><span>${s.name}</span></label>`).join('')}</fieldset>
-      <div class="field"><label for="rate">1 歐元等於幾元台幣</label><input id="rate" type="number" inputmode="decimal" min="1" max="100" step="0.1" value="${state.rate}"></div>
-      <h2>每個人的花費</h2>
+      <div class="field"><span id="pl">${T.people}</span><div class="stepper" role="group" aria-labelledby="pl"><button data-step="-1" aria-label="${T.fewer}">−</button><output id="people"></output><button data-step="1" aria-label="${T.more}">+</button></div></div>
+      <fieldset class="seg"><legend>${T.seat}</legend>${SEATS.map(s => `<label><input type="radio" name="seat" value="${s.id}" ${s.id === state.seat ? 'checked' : ''}><span>${s.name}</span></label>`).join('')}</fieldset>
+      <div class="field"><label for="rate">${T.rate}</label><input id="rate" type="number" inputmode="decimal" min="1" max="100" step="0.1" value="${state.rate}"></div>
+      <h2>${T.costTitle}</h2>
       <ul class="costs" id="costs"></ul>
-      <p>以兩人同住一房、2026 年前後的物價粗估，不是報價。2030 年可能更高，建議多抓 15%。</p>
+      <p>${T.costNote}</p>
     </div>`;
   money();
 }
 function money() {
   const seat = SEATS.find(s => s.id === state.seat) || SEATS[1];
   const rows = COSTS.map(([n, v]) => [n, v === 'seat' ? seat.eur : v]);
-  const each = rows.reduce((a, r) => a + r[1], 0), f = n => Math.round(n).toLocaleString('zh-TW');
-  $('#total').textContent = `${state.people} 個人約 NT$${f(each * state.people * state.rate)}`;
-  $('#each').textContent = `每人約 €${f(each)}，也就是 NT$${f(each * state.rate)}。`;
+  const each = rows.reduce((a, r) => a + r[1], 0), f = n => Math.round(n).toLocaleString(TEXT.locale, { useGrouping: 'always' });
+  $('#total').textContent = T.total(state.people, f(each * state.people * state.rate), f(each * state.people));
+  $('#each').textContent = T.each(f(each), f(each * state.rate));
   $('#people').textContent = state.people;
   $('[data-step="-1"]').disabled = state.people <= 1; $('[data-step="1"]').disabled = state.people >= 8;
   $('#costs').innerHTML = rows.map(([n, v]) => `<li><span>${n}</span><b>€${f(v)}</b></li>`).join('');
 }
 
 function renderDates() {
-  $('#openDates').textContent = `正賽 ${md(dateOf(RACE_DAY - 1))}`;
-  $('#openDates').setAttribute('aria-label', `正賽 ${md(dateOf(RACE_DAY - 1))}，更改日期`);
+  $('#openDates').textContent = T.raceOn(md(dateOf(RACE_DAY - 1)));
+  $('#openDates').setAttribute('aria-label', T.changeRace(md(dateOf(RACE_DAY - 1))));
   $('#dateOptions').innerHTML = RACE_OPTIONS.map(o => `<label class="option"><input type="radio" name="race" value="${o.id}" ${o.id === state.race ? 'checked' : ''}><span><b>${o.label}</b>${o.note}</span></label>`).join('');
 }
 
@@ -179,6 +168,9 @@ function showTab(id) {
   else { $('#title').textContent = tab.name; $('#view-' + tab.id).scrollTop = 0; }
 }
 
+for (const el of document.querySelectorAll('[data-t]')) el.textContent = T[el.dataset.t];
+for (const el of document.querySelectorAll('[data-aria]')) el.setAttribute('aria-label', T[el.dataset.aria]);
+for (const t of TABS) $('#view-' + t.id).setAttribute('aria-label', t.name);
 $('#tabs').innerHTML = TABS.map(t => `<a href="#${t.id}" data-tab="${t.id}"><svg viewBox="0 0 32 32" aria-hidden="true">${t.icon}</svg>${t.name}</a>`).join('');
 const arrow = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 $('#prev').innerHTML = arrow('M15 4L7 12L15 20'); $('#next').innerHTML = arrow('M9 4L17 12L9 20');
@@ -229,8 +221,21 @@ dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 dlg.addEventListener('change', e => {
   state.race = e.target.value; store.set('race', state.race);
   renderAll(); renderTrip(); renderRace();
-  $('#openDates').textContent = `正賽 ${md(dateOf(RACE_DAY - 1))}`;
-  $('#openDates').setAttribute('aria-label', `正賽 ${md(dateOf(RACE_DAY - 1))}，更改日期`);
+  $('#openDates').textContent = T.raceOn(md(dateOf(RACE_DAY - 1)));
+  $('#openDates').setAttribute('aria-label', T.changeRace(md(dateOf(RACE_DAY - 1))));
   if (state.tab === 'trip') goDay(state.day, false);
+});
+// 語言：記住選擇後重新載入，停在同一個分頁
+$('#langOptions').innerHTML = Object.entries(LANGS).map(([id, [, name]]) => `<label class="option"><input type="radio" name="lang" value="${id}" ${id === LANG ? 'checked' : ''}><span lang="${id}"><b>${name}</b></span></label>`).join('');
+const langDlg = $('#langs');
+$('#openLang').textContent = LANGS[LANG][0];
+$('#openLang').onclick = () => langDlg.showModal();
+langDlg.addEventListener('click', e => { if (e.target === langDlg) langDlg.close(); });
+langDlg.addEventListener('close', () => {
+  const id = langDlg.querySelector(':checked').value;
+  if (id === LANG) return;
+  store.set('lang', id);
+  // 網址也帶上語言，無痕模式存不了時一樣有效
+  const u = new URL(location.href); u.searchParams.set('lang', id); location.replace(u);
 });
 if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('sw.js');
