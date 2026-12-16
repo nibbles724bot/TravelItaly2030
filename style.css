@@ -177,3 +177,13 @@ dialog h2 { font-size:26px; }
 :root:not([lang^=zh]) .stop button { grid-template-columns:38px 62px 1fr; }
 @media (min-width:800px) { :root:not([lang^=zh]) .top h1 { font-size:28px; } }
 @media (max-width:350px) { :root:not([lang^=zh]) .badge { display:none; } }
+
+/* 地點縮圖 */
+.thumb { display:block; width:100%; height:auto; aspect-ratio:1; border-radius:20px; }
+.plan.pics li, :root:not([lang^=zh]) .plan.pics li { grid-template-columns:96px 1fr; gap:16px; align-items:start; padding:16px 0; }
+.plan.pics .time, :root:not([lang^=zh]) .plan.pics .time { display:block; font-size:14px; line-height:1.4; color:#56768A; }
+.plan.pics a { min-height:40px; }
+.stop button, :root:not([lang^=zh]) .stop button { grid-template-columns:38px 60px 1fr 52px; }
+.stop .thumb { border-radius:14px; }
+@media (min-width:800px) { .plan.pics li, :root:not([lang^=zh]) .plan.pics li { grid-template-columns:120px 1fr; gap:20px; } }
+@media (max-width:350px) { .plan.pics li, :root:not([lang^=zh]) .plan.pics li { grid-template-columns:80px 1fr; gap:12px; } .stop button, :root:not([lang^=zh]) .stop button { grid-template-columns:38px 58px 1fr 40px; gap:8px; } }

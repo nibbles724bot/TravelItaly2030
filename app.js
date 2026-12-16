@@ -43,7 +43,7 @@ function renderTrip() {
         <p class="when"><b aria-hidden="true">${i + 1}</b><span>${T.dayLine(i + 1, full(dateOf(i)))}</span></p>
         <h2>${d.title}</h2>
         <p class="verse">${d.verse}</p>
-        <ol class="plan">${d.plan.map(([t, n, x, q]) => `<li><span class="time">${t}</span><div><h3>${n}</h3><p>${x}</p><a href="${mapUrl(q)}" target="_blank" rel="noopener" aria-label="${T.mapAria(n)}">${T.map}</a></div></li>`).join('')}</ol>
+        <ol class="plan pics">${d.plan.map(([t, n, x, q, pic]) => `<li>${thumb(pic)}<div><span class="time">${t}</span><h3>${n}</h3><p>${x}</p><a href="${mapUrl(q)}" target="_blank" rel="noopener" aria-label="${T.mapAria(n)}">${T.map}</a></div></li>`).join('')}</ol>
         <dl><dt>${T.tonight}</dt><dd>${d.stay}</dd><dt>${T.remember}</dt><dd>${d.tip}</dd></dl>
       </div>
     </article>`).join('');
@@ -84,7 +84,7 @@ function renderAll() {
         const end = n + 1 < STOPS.length ? STOPS[n + 1].from - 1 : DAYS.length;
         const rows = DAYS.slice(s.from - 1, end).map((d, k) => {
           const i = s.from - 1 + k, t = dateOf(i);
-          return `<li><button data-go="${i}" class="${d.race ? 'race' : ''}"><b>${i + 1}</b><span class="date">${md(t)}<small>${zh ? '週' : ''}${week(t)}</small></span><span class="what">${BRIEF[i]}</span></button></li>`;
+          return `<li><button data-go="${i}" class="${d.race ? 'race' : ''}"><b>${i + 1}</b><span class="date">${md(t)}<small>${zh ? '週' : ''}${week(t)}</small></span><span class="what">${BRIEF[i]}</span>${thumb(BRIEF_THUMB[i])}</button></li>`;
         }).join('');
         return `<section class="stop">${s.ride ? `<p class="ride">${s.ride}</p>` : ''}<h3>${s.city}${s.nights ? `<span>${T.nights(s.nights)}</span>` : ''}</h3><ol>${rows}</ol></section>`;
       }).join('')}

@@ -44,7 +44,7 @@ if (LANG !== 'zh') {
   DAYS.forEach((d, i) => {
     const { plan, ...rest } = TEXT.days[i];
     Object.assign(d, rest);
-    d.plan = d.plan.map((p, k) => [...plan[k], p[3]]); // 地圖搜尋字串共用
+    d.plan = d.plan.map((p, k) => [...plan[k], ...p.slice(3)]); // 地圖搜尋字串與縮圖共用
   });
   STOPS.forEach((s, i) => { [s.city, s.ride] = TEXT.stops[i]; });
   TEXT.brief.forEach((b, i) => { BRIEF[i] = b; });
