@@ -24,6 +24,8 @@ python3 -m http.server 4173
 
 每次更新都要把 `index.html` 裡的 `?v=` 和 `sw.js` 的快取版本一起加 1，瀏覽器才不會混用新舊檔案。
 
+每天的行程有自己的網址，例如 `#day-12` 是正賽那天，可以加上 `?lang=en` 或 `?lang=it` 指定語言。
+
 ## 還沒確定的事
 
 - 2030 F1 賽曆尚未公布。預設正賽 9/8，可在右上角切換成 9/1，所有日期會一起移動。蒙扎的 F1 合約[到 2031 年](https://www.formula1.com/en/latest/article/formula-1-to-race-in-monza-until-2031-with-new-six-year-extension.1ICunI10PkuvLwuozkjxQ8)。

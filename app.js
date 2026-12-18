@@ -59,7 +59,12 @@ function markDay(i, smooth = true) {
   const gap = 40, hidden = b.offsetLeft - gap < strip.scrollLeft || b.offsetLeft + b.offsetWidth + gap > strip.scrollLeft + strip.clientWidth;
   if (hidden) strip.scrollTo({ left: b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2, behavior: smooth && !reduced.matches ? 'smooth' : 'instant' });
   $('#prev').disabled = i === 0; $('#next').disabled = i === DAYS.length - 1;
-  if (state.tab === 'trip') { $('#title').textContent = DAYS[i].city; }
+  if (state.tab === 'trip') {
+    $('#title').textContent = DAYS[i].city;
+    // 每天有自己的網址（#day-1 到 #day-14），換天時改網址但不多塞上一頁紀錄
+    if (location.hash !== '#day-' + (i + 1)) history.replaceState(null, '', '#day-' + (i + 1));
+    document.title = `${DAYS[i].title} | ${T.dayLine(i + 1, md(dateOf(i)))} | ${T.appName}`;
+  }
 }
 // 直接換到那一天，不滑過中間的頁面；fade 時新舊畫面柔和交疊
 function goDay(i, fade = true) {
@@ -162,12 +167,14 @@ function renderDates() {
 }
 
 function showTab(id) {
+  const day = /^day-(\d+)$/.exec(id);
+  if (day && DAYS[day[1] - 1]) { state.day = day[1] - 1; id = 'trip'; }
   const tab = TABS.find(t => t.id === id) || TABS[0];
   state.tab = tab.id;
   TABS.forEach(t => { $('#view-' + t.id).hidden = t !== tab; });
   document.querySelectorAll('#tabs a').forEach(a => a.dataset.tab === tab.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (tab.id === 'trip') goDay(state.day, false);
-  else { $('#title').textContent = tab.name; $('#view-' + tab.id).scrollTop = 0; }
+  else { $('#title').textContent = tab.name; $('#view-' + tab.id).scrollTop = 0; document.title = T.siteTitle; }
 }
 
 for (const el of document.querySelectorAll('[data-t]')) el.textContent = T[el.dataset.t];
@@ -197,7 +204,7 @@ $('#book').addEventListener('scroll', e => {
 $('#days').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) goDay(+b.dataset.day); });
 $('#view-all').addEventListener('click', e => {
   const b = e.target.closest('[data-go]'); if (!b) return;
-  state.day = +b.dataset.go; location.hash = 'trip';
+  location.hash = 'day-' + (+b.dataset.go + 1);
 });
 $('#prev').onclick = () => goDay(state.day - 1);
 $('#next').onclick = () => goDay(state.day + 1);
